@@ -1,0 +1,28 @@
+# ascii-bloom
+
+A soft plush flower drawn entirely out of letters. It spins in 3D while little petals drift down around it.
+
+**Live:** https://stongeren.github.io/ascii-bloom/
+
+<img src="media/preview.jpg" width="320" alt="A pink plush flower made of ASCII characters">
+
+It started as a joke. I saw a rotating ASCII Christmas tree, looked at the plush flower on my desk and thought it needed the same treatment.
+
+## How it works
+
+- The flower is a cloud of about 40,000 points: five puffy petals with a top and bottom skin, a bobbly dome in the middle, a thick stem and one stitched leaf.
+- Every frame the points are rotated, projected onto a grid of character cells and depth-tested, so only the front-most point in each cell wins.
+- The light on each point picks a character from `" .,:;~=+*xo%#@"`, from dim to bright. The point's colour tints the character.
+- A blurred copy of the canvas gives it the soft glow.
+
+No libraries and no build step: one HTML file with plain canvas 2D.
+
+## Run it
+
+Open `index.html` in a browser. Drag to spin the flower yourself.
+
+`peony.html` is the first version, a peony with the source code typing itself underneath.
+
+## License
+
+MIT
