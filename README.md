@@ -2,9 +2,15 @@
 
 A soft plush flower drawn entirely out of letters. It spins in 3D while little petals drift down around it.
 
-**Live:** https://stongeren.github.io/ascii-bloom/
+<p align="center">
+  <a href="https://ascii-bloom-plum.vercel.app"><img src="media/spin.gif" width="300" alt="A pink plush flower made of ASCII characters, spinning"></a>
+</p>
 
-<img src="media/preview.jpg" width="320" alt="A pink plush flower made of ASCII characters">
+<p align="center">
+  <a href="https://ascii-bloom-plum.vercel.app"><b>Open it live</b></a> &nbsp;·&nbsp;
+  <a href="https://stongeren.github.io/ascii-bloom/">GitHub Pages mirror</a> &nbsp;·&nbsp;
+  <a href="https://ascii-bloom-plum.vercel.app/peony.html">The peony version</a>
+</p>
 
 It started as a joke. I saw a rotating ASCII Christmas tree, looked at the plush flower on my desk and thought it needed the same treatment.
 
