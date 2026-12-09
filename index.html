@@ -129,8 +129,9 @@ function spawn(any) {
 const STARS = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() * 0.8, p: Math.random() * 6.3 }));
 
 /* ---------- backdrop: drifting ascii clouds ---------- */
-const CLOUDS = Array.from({ length: 6 }, (_, i) => ({
-  x: Math.random(), y: 0.05 + i * 0.14 + Math.random() * 0.05, s: 0.7 + Math.random() * 0.7,
+const CLOUD_LANES = [0.04, 0.78, 0.86, 0.94, 0.82];
+const CLOUDS = CLOUD_LANES.map((lane, i) => ({
+  x: Math.random(), y: lane, s: 0.7 + Math.random() * 0.7,
   v: 0.006 + Math.random() * 0.01,
   puffs: Array.from({ length: 5 }, (_, k) => [(k - 2) * 0.9 + Math.random() * 0.3, k % 2 ? -0.35 : 0, 0.85 + Math.random() * 0.45]),
 }));
@@ -147,6 +148,7 @@ function drawBackdrop(T) {
           best = Math.max(best, 1 - Math.hypot(dx, dy) / (pr * unit));
         }
         if (best <= 0 || r < 0 || r >= ROWS || q < 0 || q >= COLS) continue;
+        if (nearFlower(r, q)) continue;            // clouds pass behind the flower, never through it
         if (dy0(r, cy, unit)) continue;
         ctx.fillStyle = best < 0.18 ? 'rgba(150,200,232,.9)' : 'rgba(255,255,255,.95)';
         ctx.fillText(best < 0.18 ? '.' : best < 0.4 ? 'o' : '@', q * CW, r * CH);
@@ -222,6 +224,15 @@ function twinkle(x, y, R, a) {
     }
   }
 }
+let plotSolid = 0, solid;
+function nearFlower(r, q) {
+  for (let dr = -2; dr <= 2; dr++)
+    for (let dq = -3; dq <= 3; dq++) {
+      const rr = r + dr, qq = q + dq;
+      if (rr >= 0 && rr < ROWS && qq >= 0 && qq < COLS && solid[rr * COLS + qq]) return true;
+    }
+  return false;
+}
 // flat cloud bottoms
 function dy0(r, cy, unit) { return r > cy + unit * 0.55; }
 
@@ -239,7 +250,7 @@ function resize() {
   CH = Math.max(5, Math.round(H / 164)); CW = CH * 0.6;
   COLS = Math.floor(W / CW); ROWS = Math.floor(H / CH);
   const N = COLS * ROWS;
-  depth = new Float32Array(N); lum = new Float32Array(N);
+  depth = new Float32Array(N); lum = new Float32Array(N); solid = new Uint8Array(N);
   cr = new Float32Array(N); cg = new Float32Array(N); cb = new Float32Array(N);
 }
 addEventListener('resize', resize); resize();
@@ -259,7 +270,7 @@ function frame(now) {
   const T = (now - t0) / 1000;
   rotY += spin * dt;
 
-  depth.fill(1e9); lum.fill(0);
+  depth.fill(1e9); lum.fill(0); solid.fill(0);
   const cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(tiltX), sx = Math.sin(tiltX);
   const F = H * 0.95, camZ = 5.0, OX = W / 2, OY = H * 0.5, shiftY = 0.75;
   const sway = 0.05 * Math.sin(T * 0.9);
@@ -273,6 +284,7 @@ function frame(now) {
     const col = Math.floor((OX + X * F / Z2) / CW), row = Math.floor((OY - Y2 * F / Z2) / CH);
     if (col < 0 || row < 0 || col >= COLS || row >= ROWS) return;
     const i = row * COLS + col, zz = Z2 - bias;
+    if (plotSolid) solid[i] = 1;
     if (zz < depth[i]) { depth[i] = zz; lum[i] = l; cr[i] = r; cg[i] = g; cb[i] = b; }
   }
 
@@ -286,6 +298,7 @@ function frame(now) {
     }
 
   // flower
+  plotSolid = 1;
   for (const P of PTS) {
     const nx = P[3] * cy + P[5] * sy, nz = -P[3] * sy + P[5] * cy, ny = P[4];
     let d = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
@@ -294,6 +307,8 @@ function frame(now) {
     if (P[9] === 4) l = l * 0.8 + 0.2 * Math.sin(P[0] * 97 + P[2] * 61);
     plot(P[0], P[1], P[2], l, P[6], P[7], P[8]);
   }
+
+  plotSolid = 0;
 
   // drifting petals
   for (const p of DRIFT) {
