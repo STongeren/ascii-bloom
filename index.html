@@ -129,7 +129,7 @@ function spawn(any) {
 const STARS = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() * 0.8, p: Math.random() * 6.3 }));
 
 /* ---------- backdrop: drifting ascii clouds ---------- */
-const CLOUD_LANES = [0.04, 0.78, 0.86, 0.94, 0.82];
+const CLOUD_LANES = [0.79, 0.87, 0.95, 0.83];   // all below the flower, none near the cloud buddy
 const CLOUDS = CLOUD_LANES.map((lane, i) => ({
   x: Math.random(), y: lane, s: 0.7 + Math.random() * 0.7,
   v: 0.006 + Math.random() * 0.01,
@@ -225,13 +225,19 @@ function twinkle(x, y, R, a) {
   }
 }
 let plotSolid = 0, solid;
+// the box around the whole flower this frame; clouds never enter it
+let fMinR, fMaxR, fMinQ, fMaxQ;
+function flowerBox() {
+  fMinR = ROWS; fMaxR = -1; fMinQ = COLS; fMaxQ = -1;
+  for (let r = 0; r < ROWS; r++)
+    for (let q = 0; q < COLS; q++)
+      if (solid[r * COLS + q]) {
+        if (r < fMinR) fMinR = r; if (r > fMaxR) fMaxR = r;
+        if (q < fMinQ) fMinQ = q; if (q > fMaxQ) fMaxQ = q;
+      }
+}
 function nearFlower(r, q) {
-  for (let dr = -2; dr <= 2; dr++)
-    for (let dq = -3; dq <= 3; dq++) {
-      const rr = r + dr, qq = q + dq;
-      if (rr >= 0 && rr < ROWS && qq >= 0 && qq < COLS && solid[rr * COLS + qq]) return true;
-    }
-  return false;
+  return r >= fMinR - 3 && r <= fMaxR + 3 && q >= fMinQ - 5 && q <= fMaxQ + 5;
 }
 // flat cloud bottoms
 function dy0(r, cy, unit) { return r > cy + unit * 0.55; }
@@ -328,6 +334,7 @@ function frame(now) {
     const k = 0.6 + 0.4 * Math.sin(T * 1.8 + t.p);
     twinkle(t.x * W, t.y * H, CH * 2.6 * t.s * k, 0.6 + 0.4 * k);
   }
+  flowerBox();
   drawBackdrop(T);
   drawBuddy(T);
 
