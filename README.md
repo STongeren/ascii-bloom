@@ -1,6 +1,6 @@
 # ascii-bloom
 
-A soft plush flower drawn entirely out of letters. It spins in 3D while little petals drift down around it.
+A soft plush flower drawn entirely out of letters. It spins in 3D in a pastel sky, with drifting letter clouds, twinkles and a sleepy little cloud buddy holding a star.
 
 <p align="center">
   <a href="https://ascii-bloom-plum.vercel.app"><img src="media/spin.gif" width="300" alt="A pink plush flower made of ASCII characters, spinning"></a>
